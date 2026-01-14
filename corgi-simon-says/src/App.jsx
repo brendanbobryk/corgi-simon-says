@@ -1,13 +1,12 @@
 import { useEffect, useState } from "react";
 import "./App.css";
 
-// Corgi-themed tiles
 const TILES = ["🐶", "🦴", "🧸", "🐾"];
 
 export default function App() {
   const [sequence, setSequence] = useState([]);
   const [playerInput, setPlayerInput] = useState([]);
-  const [activeTile, setActiveTile] = useState(null);
+  const [activeTile, setActiveTile] = useState(null); // only used for sequence playback
   const [round, setRound] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [gameOver, setGameOver] = useState(false);
@@ -30,7 +29,7 @@ export default function App() {
   const playSequence = async (seq) => {
     setIsPlaying(true);
     for (let tile of seq) {
-      setActiveTile(tile);
+      setActiveTile(tile); // highlight for playback
       await wait(500);
       setActiveTile(null);
       await wait(200);
@@ -45,6 +44,7 @@ export default function App() {
     const nextInput = [...playerInput, tile];
     setPlayerInput(nextInput);
 
+    // Only check correctness, do not set activeTile (fix highlight issue)
     if (tile !== sequence[nextInput.length - 1]) {
       setGameOver(true);
       return;
@@ -64,7 +64,9 @@ export default function App() {
         {TILES.map((tile) => (
           <button
             key={tile}
-            className={`tile ${activeTile === tile ? "active" : ""}`}
+            className={`tile ${
+              isPlaying && activeTile === tile ? "active" : ""
+            }`} // only highlight during playback
             onClick={() => handleClick(tile)}
           >
             {tile}
