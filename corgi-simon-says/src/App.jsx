@@ -18,7 +18,7 @@ export default function App() {
   const randomTile = () => Math.floor(Math.random() * TILES.length);
 
   const startGame = () => {
-    const firstTile = randomTile(); // ✅ generate ONCE
+    const firstTile = randomTile();
     const newSequence = [firstTile];
 
     setSequence(newSequence);
@@ -48,13 +48,11 @@ export default function App() {
     const newPlayerSequence = [...playerSequence, tileId];
     setPlayerSequence(newPlayerSequence);
 
-    // ❌ Wrong tile clicked
     if (tileId !== sequence[newPlayerSequence.length - 1]) {
       setGameOver(true);
       return;
     }
 
-    // ✅ Sequence completed correctly
     if (newPlayerSequence.length === sequence.length) {
       const nextSequence = [...sequence, randomTile()];
       setSequence(nextSequence);
@@ -68,6 +66,12 @@ export default function App() {
     <div className="container">
       <h1>🐶 Corgi Simon Says</h1>
 
+      <div className="round">
+        {gameOver
+          ? `Final Round: ${sequence.length}`
+          : `Round: ${sequence.length}`}
+      </div>
+
       {gameOver && <div className="game-over">Game Over!</div>}
 
       <div className="board">
@@ -78,7 +82,7 @@ export default function App() {
               isPlaying && activeTile === tile.id ? "active" : ""
             }`}
             onClick={(e) => {
-              e.currentTarget.blur(); // remove focus border
+              e.currentTarget.blur();
               handleTileClick(tile.id);
             }}
           >
