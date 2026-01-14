@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import "./App.css";
 
-const COLORS = ["red", "green", "blue", "yellow"];
+// Corgi-themed tiles
+const TILES = ["🐶", "🦴", "🧸", "🐾"];
 
 export default function App() {
   const [sequence, setSequence] = useState([]);
   const [playerInput, setPlayerInput] = useState([]);
-  const [activeColor, setActiveColor] = useState(null);
+  const [activeTile, setActiveTile] = useState(null);
   const [round, setRound] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [gameOver, setGameOver] = useState(false);
@@ -20,7 +21,7 @@ export default function App() {
   };
 
   const addStep = (prev) => {
-    const next = [...prev, COLORS[Math.floor(Math.random() * COLORS.length)]];
+    const next = [...prev, TILES[Math.floor(Math.random() * TILES.length)]];
     setSequence(next);
     setRound(next.length);
     playSequence(next);
@@ -28,23 +29,23 @@ export default function App() {
 
   const playSequence = async (seq) => {
     setIsPlaying(true);
-    for (let color of seq) {
-      setActiveColor(color);
+    for (let tile of seq) {
+      setActiveTile(tile);
       await wait(500);
-      setActiveColor(null);
+      setActiveTile(null);
       await wait(200);
     }
     setIsPlaying(false);
     setPlayerInput([]);
   };
 
-  const handleClick = (color) => {
+  const handleClick = (tile) => {
     if (isPlaying || gameOver) return;
 
-    const nextInput = [...playerInput, color];
+    const nextInput = [...playerInput, tile];
     setPlayerInput(nextInput);
 
-    if (color !== sequence[nextInput.length - 1]) {
+    if (tile !== sequence[nextInput.length - 1]) {
       setGameOver(true);
       return;
     }
@@ -60,14 +61,14 @@ export default function App() {
       <p>Round: {round}</p>
 
       <div className="board">
-        {COLORS.map((color) => (
+        {TILES.map((tile) => (
           <button
-            key={color}
-            className={`tile ${color} ${
-              activeColor === color ? "active" : ""
-            }`}
-            onClick={() => handleClick(color)}
-          />
+            key={tile}
+            className={`tile ${activeTile === tile ? "active" : ""}`}
+            onClick={() => handleClick(tile)}
+          >
+            {tile}
+          </button>
         ))}
       </div>
 
