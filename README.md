@@ -5,11 +5,13 @@ This project is part of a daily game challenge focused on building small, comple
 
 ## Features
 
-- Classic Simon Says gameplay
+- Simon Says–style memory gameplay
+- Corgi-themed emoji tiles 🐶🦴🧸🐾
 - Increasing difficulty each round
-- Visual feedback for active tiles
-- Game over detection and restart
-- Clean, centered dark UI
+- Round counter with final score display
+- Visual feedback for hover, click, and sequence playback
+- Game over state with restart option
+- Polished dark-mode UI
 
 ## Technologies Used
 
