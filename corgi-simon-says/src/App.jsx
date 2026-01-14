@@ -1,86 +1,95 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import "./App.css";
 
-const TILES = ["🐶", "🦴", "🧸", "🐾"];
+const TILES = [
+  { id: 0, emoji: "🐶" },
+  { id: 1, emoji: "🦴" },
+  { id: 2, emoji: "🧸" },
+  { id: 3, emoji: "🐾" },
+];
 
 export default function App() {
   const [sequence, setSequence] = useState([]);
-  const [playerInput, setPlayerInput] = useState([]);
-  const [activeTile, setActiveTile] = useState(null); // only used for sequence playback
-  const [round, setRound] = useState(0);
+  const [playerSequence, setPlayerSequence] = useState([]);
+  const [activeTile, setActiveTile] = useState(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [gameOver, setGameOver] = useState(false);
 
-  const startGame = () => {
-    setSequence([]);
-    setPlayerInput([]);
-    setRound(0);
-    setGameOver(false);
-    addStep([]);
-  };
+  const randomTile = () => Math.floor(Math.random() * TILES.length);
 
-  const addStep = (prev) => {
-    const next = [...prev, TILES[Math.floor(Math.random() * TILES.length)]];
-    setSequence(next);
-    setRound(next.length);
-    playSequence(next);
+  const startGame = () => {
+    const firstTile = randomTile(); // ✅ generate ONCE
+    const newSequence = [firstTile];
+
+    setSequence(newSequence);
+    setPlayerSequence([]);
+    setGameOver(false);
+
+    playSequence(newSequence);
   };
 
   const playSequence = async (seq) => {
     setIsPlaying(true);
-    for (let tile of seq) {
-      setActiveTile(tile); // highlight for playback
-      await wait(500);
+    setPlayerSequence([]);
+
+    for (let i = 0; i < seq.length; i++) {
+      setActiveTile(seq[i]);
+      await delay(600);
       setActiveTile(null);
-      await wait(200);
+      await delay(250);
     }
+
     setIsPlaying(false);
-    setPlayerInput([]);
   };
 
-  const handleClick = (tile) => {
+  const handleTileClick = (tileId) => {
     if (isPlaying || gameOver) return;
 
-    const nextInput = [...playerInput, tile];
-    setPlayerInput(nextInput);
+    const newPlayerSequence = [...playerSequence, tileId];
+    setPlayerSequence(newPlayerSequence);
 
-    // Only check correctness, do not set activeTile (fix highlight issue)
-    if (tile !== sequence[nextInput.length - 1]) {
+    // ❌ Wrong tile clicked
+    if (tileId !== sequence[newPlayerSequence.length - 1]) {
       setGameOver(true);
       return;
     }
 
-    if (nextInput.length === sequence.length) {
-      setTimeout(() => addStep(sequence), 600);
+    // ✅ Sequence completed correctly
+    if (newPlayerSequence.length === sequence.length) {
+      const nextSequence = [...sequence, randomTile()];
+      setSequence(nextSequence);
+      setTimeout(() => playSequence(nextSequence), 600);
     }
   };
+
+  const delay = (ms) => new Promise((res) => setTimeout(res, ms));
 
   return (
     <div className="container">
       <h1>🐶 Corgi Simon Says</h1>
-      <p>Round: {round}</p>
+
+      {gameOver && <div className="game-over">Game Over!</div>}
 
       <div className="board">
         {TILES.map((tile) => (
-          <button
-            key={tile}
+          <div
+            key={tile.id}
             className={`tile ${
-              isPlaying && activeTile === tile ? "active" : ""
-            }`} // only highlight during playback
-            onClick={() => handleClick(tile)}
+              isPlaying && activeTile === tile.id ? "active" : ""
+            }`}
+            onClick={(e) => {
+              e.currentTarget.blur(); // remove focus border
+              handleTileClick(tile.id);
+            }}
           >
-            {tile}
-          </button>
+            {tile.emoji}
+          </div>
         ))}
       </div>
 
-      {gameOver && <p className="game-over">Game Over! Try again 🐾</p>}
-
       <button className="start" onClick={startGame}>
-        {round === 0 ? "Start Game" : "Restart"}
+        {sequence.length === 0 || gameOver ? "Start Game" : "Restart"}
       </button>
     </div>
   );
 }
-
-const wait = (ms) => new Promise((res) => setTimeout(res, ms));
