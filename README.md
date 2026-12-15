@@ -21,23 +21,14 @@ This project is part of a daily game challenge focused on building small, comple
 
 ## How to Run
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/brendanbobryk/corgi-simon-says.git
+```sh
+git clone https://github.com/brendanbobryk/corgi-simon-says.git
+cd corgi-simon-says/corgi-simon-says
+npm ci
+npm run dev
+```
 
-2. Navigate to the project folder:
-    ```bash
-    cd corgi-simon-says
-
-3. Install dependencies:
-    ```bash
-    npm install
-
-4. Start the development server:
-    ```bash
-    npm run dev
-
-5. Open your browser at the local address shown in the terminal (usually http://localhost:5173) to play!
+Open the local URL printed by Vite. To build for production, run `npm run build` from the same folder.
 
 ## License
 
